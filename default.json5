@@ -115,12 +115,18 @@
       matchManagers: ['pre-commit'],
       matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
       groupName: 'pre-commit',
+      automerge: true,
+      automergeType: 'branch',
+      addLabels: ['auto-upgrade'],
     },
     {
       description: 'One PR for mise and asdf tool versions',
       matchManagers: ['mise', 'asdf'],
       matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
       groupName: 'tool-versions',
+      automerge: true,
+      automergeType: 'branch',
+      addLabels: ['auto-upgrade'],
     },
     {
       description: 'One PR for aqua-managed tools. The aqua preset reports them under the regex manager.',
