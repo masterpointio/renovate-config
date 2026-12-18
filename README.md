@@ -12,7 +12,7 @@ Replace a repo's private Renovate config with:
 }
 ```
 
-Renovate reads `default.json5` from this repo's default branch, so a change here reaches every extending repo on its next run.
+Renovate reads `default.json` from this repo's default branch, so a change here reaches every extending repo on its next run.
 Repo-specific rules go after the `extends` line. The last preset wins on a conflict.
 
 ## What the preset sets
@@ -29,3 +29,11 @@ Repo-specific rules go after the `extends` line. The last preset wins on a confl
 ## Change the preset
 
 Open a PR. The `Validate preset` workflow runs `renovate-config-validator --strict`. A broken preset breaks every extending repo, so do not merge a red check.
+
+The preset file must be named `default.json` and hold strict JSON, with no comments and no trailing commas. A bare `github>masterpointio/renovate-config` looks for `default.json` only, so a `default.json5` is not found. Put the reason for a setting in the `description` of its rule or in this README.
+
+Settings worth knowing:
+
+- `minimumReleaseAge` is unset upstream (Renovate docs, v45). One month lets a bad release get pulled before the PR opens. Vulnerability alerts bypass it.
+- The pre-commit manager is off by default upstream, so the preset extends `:enablePreCommit`.
+- Group rules sit before the `OpenTofu` rule, because the last matching rule wins.

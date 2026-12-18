@@ -9,10 +9,10 @@
   ],
   customManagers: [
     {
-      description: 'aqua-renovate-config pin inside the preset. The aqua preset only watches renovate.json files, not default.json5.',
+      description: 'aqua-renovate-config pin inside the preset. The aqua preset only watches renovate.json files, not default.json.',
       customType: 'regex',
       managerFilePatterns: [
-        '/^default\\.json5$/',
+        '/^default\\.json$/',
       ],
       matchStrings: [
         'github>aquaproj/aqua-renovate-config#(?<currentValue>[0-9][^\'"\\s]*)',
