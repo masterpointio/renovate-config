@@ -4,6 +4,9 @@
     'config:best-practices',
     // pre-commit manager is off by default (Renovate docs, pre-commit manager, v45).
     ':enablePreCommit',
+    // Update _VERSION pins that carry a "# renovate: datasource= depName=" comment above them.
+    'customManagers:dockerfileVersions',
+    'customManagers:githubActionsVersions',
     'github>aquaproj/aqua-renovate-config#2.16.0',
   ],
   // Upstream default is unset (Renovate docs, minimumReleaseAge, v45). One month lets a bad release get pulled first. Vulnerability alerts bypass it.
@@ -129,10 +132,10 @@
       addLabels: ['auto-upgrade'],
     },
     {
-      description: 'One PR for aqua-managed tools. The aqua preset reports them under the regex manager.',
+      description: 'One PR for tools pinned in aqua.yaml or by a "# renovate:" annotation. Both report under the regex manager.',
       matchManagers: ['custom.regex'],
       matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
-      groupName: 'aqua-tools',
+      groupName: 'pinned-tools',
     },
     {
       description: 'One OpenTofu PR per repo across aqua, trunk, tfvars and workflow pins',
