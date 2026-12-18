@@ -4,7 +4,7 @@
     'config:best-practices',
     'github>aquaproj/aqua-renovate-config#2.16.0',
   ],
-  // Upstream default is 0 days. One month lets a bad release get yanked first; vulnerability alerts bypass it.
+  // Upstream default is unset (Renovate docs, minimumReleaseAge, v45). One month lets a bad release get pulled first. Vulnerability alerts bypass it.
   minimumReleaseAge: '1 month',
   schedule: [
     'after 9am on the first day of the month',
