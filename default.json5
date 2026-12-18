@@ -2,6 +2,8 @@
   description: 'Masterpoint org-wide Renovate base config. Repos extend github>masterpointio/renovate-config.',
   extends: [
     'config:best-practices',
+    // pre-commit manager is off by default (Renovate docs, pre-commit manager, v45).
+    ':enablePreCommit',
     'github>aquaproj/aqua-renovate-config#2.16.0',
   ],
   // Upstream default is unset (Renovate docs, minimumReleaseAge, v45). One month lets a bad release get pulled first. Vulnerability alerts bypass it.
