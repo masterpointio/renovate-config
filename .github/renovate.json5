@@ -9,6 +9,19 @@
   ],
   customManagers: [
     {
+      description: 'aqua-renovate-config pin inside the preset. The aqua preset only watches renovate.json files, not default.json5.',
+      customType: 'regex',
+      managerFilePatterns: [
+        '/^default\\.json5$/',
+      ],
+      matchStrings: [
+        'github>aquaproj/aqua-renovate-config#(?<currentValue>[0-9][^\'"\\s]*)',
+      ],
+      depNameTemplate: 'aquaproj/aqua-renovate-config',
+      datasourceTemplate: 'github-releases',
+      versioningTemplate: 'semver',
+    },
+    {
       description: 'Renovate version used by the validate workflow',
       customType: 'regex',
       managerFilePatterns: [
