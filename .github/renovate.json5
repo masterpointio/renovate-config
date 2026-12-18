@@ -1,0 +1,22 @@
+{
+  extends: [
+    'config:best-practices',
+    'customManagers:githubActionsVersions',
+  ],
+  minimumReleaseAge: '1 month',
+  schedule: [
+    'after 9am on the first day of the month',
+  ],
+  customManagers: [
+    {
+      description: 'Renovate version used by the validate workflow',
+      customType: 'regex',
+      managerFilePatterns: [
+        '/(^|/)\\.github/workflows/validate\\.ya?ml$/',
+      ],
+      matchStrings: [
+        'renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+RENOVATE_VERSION: (?<currentValue>\\S+)',
+      ],
+    },
+  ],
+}

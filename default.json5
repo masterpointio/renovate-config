@@ -1,0 +1,170 @@
+{
+  description: 'Masterpoint org-wide Renovate base config. Repos extend github>masterpointio/renovate-config.',
+  extends: [
+    'config:best-practices',
+    'github>aquaproj/aqua-renovate-config#2.16.0',
+  ],
+  // Upstream default is 0 days. One month lets a bad release get yanked first; vulnerability alerts bypass it.
+  minimumReleaseAge: '1 month',
+  schedule: [
+    'after 9am on the first day of the month',
+  ],
+  assigneesFromCodeOwners: true,
+  dependencyDashboard: {
+    autoclose: true,
+  },
+  addLabels: [
+    '{{manager}}',
+  ],
+  // custom.regex runs the aqua preset and the OpenTofu pin managers below. Without it those rules never run.
+  enabledManagers: [
+    'terraform',
+    'github-actions',
+    'custom.regex',
+  ],
+  terraform: {
+    ignorePaths: [
+      '**/context.tf',
+    ],
+    managerFilePatterns: [
+      '/\\.tf$/',
+      '/\\.tofu$/',
+    ],
+  },
+  customManagers: [
+    {
+      description: 'OpenTofu linter pin in .trunk/trunk.yaml',
+      customType: 'regex',
+      managerFilePatterns: [
+        '/(^|/)\\.trunk/trunk\\.ya?ml$/',
+      ],
+      matchStrings: [
+        '-\\s+tofu@(?<currentValue>\\d+\\.\\d+\\.\\d+)',
+      ],
+      depNameTemplate: 'opentofu/opentofu',
+      packageNameTemplate: 'opentofu/opentofu',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^v(?<version>.+)$',
+      versioningTemplate: 'semver',
+    },
+    {
+      description: 'Spacelift stack OpenTofu version in tfvars and stack yaml',
+      customType: 'regex',
+      managerFilePatterns: [
+        '/\\.tfvars$/',
+        '/(^|/)stacks/.+\\.ya?ml$/',
+      ],
+      matchStrings: [
+        'terraform_version\\s*[:=]\\s*["\']?(?<currentValue>\\d+\\.\\d+\\.\\d+)["\']?',
+      ],
+      depNameTemplate: 'opentofu/opentofu',
+      packageNameTemplate: 'opentofu/opentofu',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^v(?<version>.+)$',
+      versioningTemplate: 'semver',
+    },
+    {
+      description: 'opentofu/setup-opentofu tofu_version input in workflows and actions',
+      customType: 'regex',
+      managerFilePatterns: [
+        '/(^|/)\\.github/workflows/.+\\.ya?ml$/',
+        '/(^|/)action\\.ya?ml$/',
+      ],
+      matchStrings: [
+        'tofu_version\\s*:\\s*["\']?(?<currentValue>\\d+\\.\\d+\\.\\d+)["\']?',
+      ],
+      depNameTemplate: 'opentofu/opentofu',
+      packageNameTemplate: 'opentofu/opentofu',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^v(?<version>.+)$',
+      versioningTemplate: 'semver',
+    },
+  ],
+  packageRules: [
+    {
+      description: 'One OpenTofu PR per repo across aqua, trunk, tfvars and workflow pins',
+      matchPackageNames: [
+        'opentofu/opentofu',
+      ],
+      groupName: 'OpenTofu',
+      addLabels: [
+        'needs-review',
+      ],
+    },
+    {
+      description: 'Test fixtures assert fixed versions, so Renovate must not move them',
+      matchPackageNames: [
+        'opentofu/opentofu',
+      ],
+      matchFileNames: [
+        '**/tests/**',
+        '**/test/**',
+        '**/fixtures/**',
+      ],
+      enabled: false,
+    },
+    {
+      description: 'required_version is a floor for module consumers. The terraform manager would bump it against Terraform releases, not OpenTofu.',
+      matchManagers: [
+        'terraform',
+      ],
+      matchDepTypes: [
+        'required_version',
+      ],
+      enabled: false,
+    },
+    {
+      matchManagers: [
+        'github-actions',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+        'pin',
+        'digest',
+      ],
+      automerge: true,
+      automergeType: 'branch',
+      groupName: 'github-actions-auto-upgrade',
+      addLabels: [
+        'auto-upgrade',
+      ],
+    },
+    {
+      matchManagers: [
+        'github-actions',
+      ],
+      matchUpdateTypes: [
+        'major',
+      ],
+      groupName: 'github-actions-needs-review',
+      addLabels: [
+        'needs-review',
+      ],
+    },
+    {
+      matchManagers: [
+        'terraform',
+      ],
+      groupName: 'tf',
+      addLabels: [
+        'needs-review',
+      ],
+    },
+    {
+      description: 'Resolve providers and modules from the OpenTofu registry',
+      matchFileNames: [
+        '**/*.tofu',
+        '**/*.tf',
+      ],
+      matchDatasources: [
+        'terraform-provider',
+        'terraform-module',
+      ],
+      registryUrls: [
+        'https://registry.opentofu.org',
+      ],
+      groupName: 'tf',
+    },
+  ],
+}
