@@ -16,12 +16,8 @@
   addLabels: [
     '{{manager}}',
   ],
-  // custom.regex runs the aqua preset and the OpenTofu pin managers below. Without it those rules never run.
-  enabledManagers: [
-    'terraform',
-    'github-actions',
-    'custom.regex',
-  ],
+  // No enabledManagers on purpose. Upstream default is every manager (Renovate docs, supported managers, v45),
+  // so a new ecosystem in any repo is covered without a preset change.
   terraform: {
     ignorePaths: [
       '**/context.tf',
@@ -80,7 +76,56 @@
       versioningTemplate: 'semver',
     },
   ],
+  // Group rules come before the OpenTofu rule so OpenTofu wins on a conflict. The last matching rule wins.
   packageRules: [
+    {
+      description: 'One PR per ecosystem for Go modules',
+      matchManagers: ['gomod'],
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      groupName: 'go-modules',
+    },
+    {
+      description: 'One PR per ecosystem for npm',
+      matchManagers: ['npm'],
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      groupName: 'npm',
+    },
+    {
+      description: 'One PR per ecosystem for container images',
+      matchManagers: ['dockerfile', 'docker-compose', 'devcontainer'],
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      groupName: 'container-images',
+    },
+    {
+      description: 'One PR per ecosystem for Python',
+      matchManagers: ['pip_requirements', 'pep621', 'pip-compile', 'pyenv'],
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      groupName: 'python',
+    },
+    {
+      description: 'One PR per ecosystem for Ruby',
+      matchManagers: ['bundler', 'ruby-version'],
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      groupName: 'ruby',
+    },
+    {
+      description: 'One PR for pre-commit hooks',
+      matchManagers: ['pre-commit'],
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      groupName: 'pre-commit',
+    },
+    {
+      description: 'One PR for mise and asdf tool versions',
+      matchManagers: ['mise', 'asdf'],
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      groupName: 'tool-versions',
+    },
+    {
+      description: 'One PR for aqua-managed tools. The aqua preset reports them under the regex manager.',
+      matchManagers: ['custom.regex'],
+      matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+      groupName: 'aqua-tools',
+    },
     {
       description: 'One OpenTofu PR per repo across aqua, trunk, tfvars and workflow pins',
       matchPackageNames: [

@@ -19,7 +19,8 @@ Repo-specific rules go after the `extends` line. The last preset wins on a confl
 
 - `config:best-practices` and the `aquaproj/aqua-renovate-config` preset.
 - `minimumReleaseAge: '1 month'` and a monthly schedule.
-- `enabledManagers` includes `custom.regex`. A repo that sets its own `enabledManagers` must keep `custom.regex`, or the aqua and OpenTofu pin rules stop running.
+- Every Renovate manager is on. The preset sets no `enabledManagers`, so Go, npm, Docker, Python, Ruby, pre-commit, mise, asdf, Terraform and GitHub Actions deps are all tracked. A repo that sets its own `enabledManagers` turns the rest off, and the aqua and OpenTofu pin rules need `custom.regex` in that list.
+- Minor, patch, pin and digest updates go in one PR per ecosystem: `go-modules`, `npm`, `container-images`, `python`, `ruby`, `pre-commit`, `tool-versions`, `aqua-tools`, `tf` and the GitHub Actions groups. Major updates get their own PR.
 - One `OpenTofu` group for the `opentofu/opentofu` release across `aqua.yaml`, `.trunk/trunk.yaml`, `terraform_version` in tfvars and stack yaml, and `tofu_version` in workflows. One PR per repo bumps every pin together.
 - `required_version` in `.tf` is not managed. OpenTofu 1.12 and later ignores it in `.tf` files, and the terraform manager would bump it against Terraform releases.
 
